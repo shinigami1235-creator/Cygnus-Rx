@@ -3,7 +3,7 @@
 Prescriptions and laboratory requests for the clinic, from Cygnus Solutions.
 You write the prescription, sign it, and send the PDF to the patient. It runs
 on the clinic PC, a phone or a tablet as the same app, and works offline once
-installed.
+it has been opened with internet.
 
 ## Install it
 
@@ -248,9 +248,23 @@ license numbers it was issued with.
 ## Where things are kept
 
 Each device keeps its own records inside Cygnus Rx: patients, prescriptions,
-favourites, signatures and your details. Chrome, Edge and Safari keep this
-data unless the app is uninstalled or its site data is cleared, so download a
-backup now and then.
+favourites, signatures, letterhead and your details. The browser clears them when:
+
+- the page is used in a browser tab rather than installed, and the phone runs
+  low on space or Safari goes 7 days without it being opened
+- it was opened inside Messenger, Facebook or Instagram, whose own browser
+  keeps nothing for long
+- the browser's history and site data are cleared, or the app is uninstalled
+
+Cygnus Rx asks the browser to keep its records each time it opens. When the
+browser says it may still clear them, Where your records are kept in Doctor
+and clinic shows a yellow note. Inside Messenger, a note at the bottom says to
+open the page in Chrome or Safari.
+
+A device with no backup folder gets a reminder at the bottom after 10
+prescriptions, or after a week with 3 or more, with no backup. On a phone the
+backup goes to Downloads, which clearing the browser leaves alone. On a fresh
+start the Doctor and clinic page offers Restore from backup at the top.
 
 | What | Where |
 |---|---|
@@ -311,6 +325,7 @@ node tests/requests.mjs http://localhost:8080
 node tests/layout.mjs http://localhost:8080
 node tests/mobile.mjs http://localhost:8080      # phone and tablet sizes, no Link
 node tests/prep.mjs http://localhost:8080        # editing the patient preparation lines
+node tests/keep.mjs http://localhost:8080        # offline start, keep warning, backup reminder, restore
 node tests/sigfile.mjs http://localhost:8080     # signature saved as a file and loaded back
 node tests/headcolors.mjs http://localhost:8080   # letterhead colours and the schedule with icons
 sh tests/security.sh 192.0.2.2 7718     # what the wifi and other web pages can reach

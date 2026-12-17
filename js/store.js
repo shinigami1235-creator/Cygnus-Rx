@@ -65,7 +65,16 @@ export async function load() {
   } catch {
     storageOk = false;
   }
-  try { navigator.storage?.persist?.(); } catch { /* not offered */ }
+}
+
+// Asks the browser to keep Cygnus Rx's records when the device runs low on
+// space. True when it will, false when it may clear them, null when the
+// browser has no such setting.
+export async function keepData() {
+  try {
+    if (!navigator.storage?.persist) return null;
+    return (await navigator.storage.persisted()) || (await navigator.storage.persist());
+  } catch { return null; }
 }
 
 let timer = null;

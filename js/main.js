@@ -1,6 +1,6 @@
 // Cygnus Rx: the editor, the send step, history and the profile.
 
-import { data, load, save, storageOk, nextNumber, peekNumber, highestUsed, JSON_HEADERS } from './store.js';
+import { data, load, save, keepData, storageOk, nextNumber, peekNumber, highestUsed, JSON_HEADERS } from './store.js';
 import { linkUp, linkFetch, linkPossible, isMac, linkOpenFrom, linkDownload } from './link.js';
 import { folderPossible, folder, chooseFolder, forgetFolder, folderReady, savePdf, saveBackup } from './folder.js';
 import { loadFonts, layoutRx, PAPERS, medTitle, clean, hasContent, HEAD_ORDER } from './layout.js';
@@ -72,6 +72,16 @@ async function boot() {
   });
   show(data.profile.name ? 'write' : 'profile');
   if (!data.profile.name) $('#first-run').hidden = false;
+  $('#first-restore').onclick = () => $('#restore-file').click();
+  // Messenger, Facebook and Instagram open links in their own browser, which
+  // keeps nothing for long.
+  if (/FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger/.test(navigator.userAgent)) {
+    const b = $('#bar-status');
+    b.textContent = 'Opened inside another app, Cygnus Rx loses what you save. Open this page in Chrome or Safari from the ⋮ or share menu, then install it from there.';
+    b.classList.add('err');
+  }
+  checkKeep();
+  backupNudge();
 }
 
 // The Certificate tab is the write view with its own draft, showing the
@@ -818,7 +828,8 @@ async function finish() {
     draft = freshDraft();
     if (mode === 'cert') data.certDraft = draft; else data.draft = draft;
     await save(true);
-    if (dir) saveBackup(dir, JSON.stringify(data)).catch(() => {});
+    if (dir) saveBackup(dir, JSON.stringify(data)).then(() => { data.backupAt = Date.now(); save(); }).catch(() => {});
+    else backupNudge();
     fillWrite();
     refresh();
     document.body.classList.remove('preview-on');
@@ -983,6 +994,42 @@ async function openSend(entry, bytes) {
 }
 
 const coarse = () => matchMedia('(pointer: coarse)').matches;
+
+// One file with everything: details, letterhead, logos, signatures, patients,
+// prescriptions and favourites.
+function downloadBackup() {
+  download(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }), `Cygnus Rx backup ${todayISO()}.json`);
+  data.backupAt = Date.now();
+  save(true);
+  if (coarse()) toast('Saved in Downloads. Restore from backup opens it.', 5000);
+  backupNudge();
+}
+
+const sinceBackup = () => data.history.filter(e => !data.backupAt || (e.at || 0) > data.backupAt).length;
+
+// A bar after a week or 10 prescriptions with no backup, on a device without
+// a backup folder.
+async function backupNudge() {
+  const n = sinceBackup();
+  const days = data.backupAt ? (Date.now() - data.backupAt) / 864e5 : Infinity;
+  $('#backup-when').textContent = data.backupAt ? `Last backup ${new Date(data.backupAt).toLocaleDateString('en-PH', { day: 'numeric', month: 'short', year: 'numeric' })}.` : 'No backup yet.';
+  const b = $('#bar-status');
+  const due = n >= 3 && (n >= 10 || days >= 7) && !(folderPossible() && await folder().catch(() => null));
+  if (b.dataset.nudge && !due) { b.textContent = ''; delete b.dataset.nudge; }
+  if (!due || (b.textContent && !b.dataset.nudge)) return;
+  b.dataset.nudge = '1';
+  b.innerHTML = `${n} prescriptions since the last backup. <button class="btn-gold sm" id="nudge-backup">Download backup</button>`;
+  $('#nudge-backup').onclick = downloadBackup;
+}
+
+async function checkKeep() {
+  const kept = await keepData();
+  const w = $('#keep-warn');
+  w.hidden = kept !== false;
+  w.textContent = matchMedia('(display-mode: standalone)').matches
+    ? 'This browser may clear Cygnus Rx when the device runs low on space. Keep a backup.'
+    : 'This browser may clear Cygnus Rx when the device runs low on space or its history is cleared. Install it with Install at the top or Add to Home screen in the browser menu, since an installed app is kept. Keep a backup too.';
+}
 
 function download(blob, name) {
   const a = document.createElement('a');
@@ -1173,9 +1220,7 @@ function bindProfile() {
   });
   $('#folder-forget').onclick = async () => { await forgetFolder(); renderFolder(); };
   bindHead();
-  $('#backup').onclick = () => {
-    download(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }), `Cygnus Rx backup ${todayISO()}.json`);
-  };
+  $('#backup').onclick = downloadBackup;
   $('#restore').onclick = () => $('#restore-file').click();
   $('#restore-file').onchange = async e => {
     const f = e.target.files[0];
@@ -1195,8 +1240,11 @@ function bindProfile() {
       fillProfile();
       fillWrite();
       renderHistory();
+      $('#first-run').hidden = !!data.profile.name;
+      backupNudge();
       toast('Backup restored.');
-    } catch {
+    } catch (err) {
+      console.error(err);
       toast(f.name + ' is not a Cygnus Rx backup.');
     }
     e.target.value = '';
@@ -1565,7 +1613,7 @@ $('#install').onclick = async () => {
   installEvt = null;
   $('#install').hidden = true;
 };
-addEventListener('appinstalled', () => { $('#install').hidden = true; });
+addEventListener('appinstalled', () => { $('#install').hidden = true; checkKeep(); });
 
 const ua = navigator.userAgent;
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;

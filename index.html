@@ -165,7 +165,8 @@
 <main class="view" id="view-profile" hidden>
   <div class="page-wrap narrow">
     <h1>Doctor and clinic</h1>
-    <p class="lead" id="first-run" hidden>Fill in your details once and they print at the top and bottom of every prescription. Your PRC and PTR numbers go under your signature.</p>
+    <div class="lead" id="first-run" hidden><p>Fill in your details once and they print at the top and bottom of every prescription. Your PRC and PTR numbers go under your signature.</p>
+      <p>Used Cygnus Rx before and have a backup file? <button class="btn-ghost sm" id="first-restore">Restore from backup</button></p></div>
     <div class="card">
       <h2>Doctor</h2>
       <div class="grid g-2">
@@ -248,7 +249,9 @@
     </div>
     <div class="card">
       <h2>Where your records are kept</h2>
-      <p class="meta">Prescriptions, patients and favourites are kept in Cygnus Rx on this device. Download a backup now and then, and restore it on another device to carry everything across.</p>
+      <p class="meta">Prescriptions, patients, favourites, your details, letterhead and signatures are kept in Cygnus Rx on this device. A backup file holds all of it. Restore it here if this device loses them, or on another device to carry everything across.</p>
+      <p class="keep-warn" id="keep-warn" hidden></p>
+      <p class="meta" id="backup-when"></p>
       <div class="folder-row" id="folder-row" hidden>
         <div><b>PDF folder</b><p class="meta" id="folder-name"></p></div>
         <button class="btn-ghost" id="folder-pick">Choose folder</button>
