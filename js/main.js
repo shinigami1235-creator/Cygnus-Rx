@@ -82,6 +82,8 @@ async function boot() {
   }
   checkKeep();
   backupNudge();
+  if (location.origin === MOVE.from) movedNotice();
+  if (location.origin === MOVE.to) moveIn();
 }
 
 // The Certificate tab is the write view with its own draft, showing the
@@ -995,6 +997,82 @@ async function openSend(entry, bytes) {
 
 const coarse = () => matchMedia('(pointer: coarse)').matches;
 
+// Replaces everything on this device with a backup's records.
+async function applyBackup(incoming) {
+  const rev = data.rev;
+  for (const k of Object.keys(data)) delete data[k];
+  Object.assign(data, incoming, { rev });
+  data.archive ||= {};
+  await save(true);
+  moveLogo();
+  mode = 'rx'; document.body.classList.remove('cert-mode');
+  draft = draftFrom(data.draft);
+  fillProfile();
+  fillWrite();
+  renderHistory();
+  $('#first-run').hidden = !!data.profile.name;
+  backupNudge();
+}
+
+// Cygnus Rx moved from the shared GitHub address to its own, so its records
+// no longer share space with other apps. The old address hands the records
+// to the new one in a window it opens, and saves a backup file in case the
+// browser keeps the two windows apart.
+const MOVE = location.hostname === 'localhost'
+  ? { from: 'http://localhost:8081', to: 'http://localhost:8080' }
+  : { from: 'https://shinigami1235-creator.github.io', to: 'https://cygnus-rx.github.io' };
+const NEW_HOME = MOVE.to + '/';
+const hasRecords = () => !!(data.profile.name || data.history.length);
+
+function movedNotice() {
+  const b = $('#bar-status');
+  b.classList.add('err', 'moved');
+  if (data.movedAt) {
+    b.innerHTML = `Your records are at the new address. Open Cygnus Rx from <a href="${NEW_HOME}">cygnus-rx.github.io</a> and install it there. This copy can be uninstalled.`;
+    return;
+  }
+  b.innerHTML = hasRecords()
+    ? 'Cygnus Rx has moved to cygnus-rx.github.io. <button class="btn-gold sm" id="move-go">Move my records</button>'
+    : `Cygnus Rx has moved. <a class="btn-gold sm" href="${NEW_HOME}">Open cygnus-rx.github.io</a>`;
+  const go = $('#move-go');
+  if (go) go.onclick = moveOut;
+}
+
+function moveOut() {
+  downloadBackup();
+  const w = window.open(NEW_HOME + '#move', '_blank');
+  addEventListener('message', async e => {
+    if (e.origin !== MOVE.to || !e.data) return;
+    if (e.data.type === 'cygnus-rx-ready') e.source.postMessage({ type: 'cygnus-rx-data', data: JSON.parse(JSON.stringify(data)) }, MOVE.to);
+    if (e.data.type === 'cygnus-rx-moved') { data.movedAt = Date.now(); await save(true); movedNotice(); }
+  });
+  if (!w) location.href = NEW_HOME + '#move';
+}
+
+function moveIn() {
+  if (location.hash !== '#move') return;
+  history.replaceState(null, '', location.pathname);
+  const b = $('#bar-status');
+  let got = false;
+  addEventListener('message', async e => {
+    if (e.origin !== MOVE.from || e.data?.type !== 'cygnus-rx-data' || got) return;
+    got = true;
+    const incoming = e.data.data;
+    if (hasRecords() && !confirm(`Replace what is here with the records from the old address? They hold ${incoming.history.length} prescriptions.`)) return;
+    await applyBackup(incoming);
+    e.source.postMessage({ type: 'cygnus-rx-moved' }, MOVE.from);
+    b.classList.remove('err'); b.textContent = '';
+    toast(`Records moved: ${incoming.history.length} prescriptions. Install Cygnus Rx from this address.`, 6000);
+  });
+  if (window.opener) window.opener.postMessage({ type: 'cygnus-rx-ready' }, MOVE.from);
+  setTimeout(() => {
+    if (got) return;
+    b.classList.add('err');
+    b.innerHTML = 'The old Cygnus Rx saved your records in Downloads as Cygnus Rx backup. <button class="btn-gold sm" id="move-pick">Restore from backup</button>';
+    $('#move-pick').onclick = () => $('#restore-file').click();
+  }, 4000);
+}
+
 // One file with everything: details, letterhead, logos, signatures, patients,
 // prescriptions and favourites.
 function downloadBackup() {
@@ -1229,19 +1307,7 @@ function bindProfile() {
       const incoming = JSON.parse(await f.text());
       if (!incoming.profile || !Array.isArray(incoming.history)) throw new Error('not a backup');
       if (!confirm(`Replace everything here with ${f.name}? It holds ${incoming.history.length} prescriptions and ${incoming.patients?.length || 0} patients.`)) return;
-      const rev = data.rev;
-      for (const k of Object.keys(data)) delete data[k];
-      Object.assign(data, incoming, { rev });
-      data.archive ||= {};
-      await save(true);
-      moveLogo();
-      mode = 'rx'; document.body.classList.remove('cert-mode');
-      draft = draftFrom(data.draft);
-      fillProfile();
-      fillWrite();
-      renderHistory();
-      $('#first-run').hidden = !!data.profile.name;
-      backupNudge();
+      await applyBackup(incoming);
       toast('Backup restored.');
     } catch (err) {
       console.error(err);

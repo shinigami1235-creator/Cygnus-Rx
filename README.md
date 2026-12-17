@@ -7,8 +7,16 @@ it has been opened with internet.
 
 ## Install it
 
-Cygnus Rx lives at https://shinigami1235-creator.github.io/Cygnus-Rx/. Open
-that address once on each device and install it.
+Cygnus Rx lives at https://cygnus-rx.github.io/. Open that address once on
+each device and install it.
+
+It used to live at https://shinigami1235-creator.github.io/Cygnus-Rx/, which
+it shared with about 55 other apps. A phone short on space clears a whole
+address at once, records included, so on 17 Dec 2026 it moved to an address of
+its own. The old address now shows **Move my records**, which saves a backup
+file in Downloads and opens the new address with everything on it. If the
+browser keeps the two windows apart, the new address asks for that backup file
+instead.
 
 - **PC, in Chrome or Edge:** click the install icon at the right end of the
   address bar, then Install. Cygnus Rx gets its own window and a Start menu
@@ -201,7 +209,7 @@ since the installer is not signed with a paid certificate: click More info,
 then Run anyway. It installs for your own user without an administrator
 password, adds Cygnus Rx Link to the Start menu and the desktop, and is removed
 from Settings, Apps, Installed apps. The direct address is
-https://shinigami1235-creator.github.io/Cygnus-Rx/downloads/Cygnus-Rx-Link-Setup.exe.
+https://cygnus-rx.github.io/downloads/Cygnus-Rx-Link-Setup.exe.
 
 On a Mac, click **Download for Mac**, open the zip and drag Cygnus Rx Link to
 Applications, then open it. The Mac says it can't check the app the first time,
@@ -301,11 +309,12 @@ the home screen keeps it.
 ## Publishing
 
 The app is the `web` folder: plain HTML, CSS and JavaScript with no build
-step. GitHub Pages serves it from the `Cygnus-Rx` repository on the
-shinigami1235-creator account, at
-https://shinigami1235-creator.github.io/Cygnus-Rx/, with the contents of `web`
-at the root of the repository and `web/public` left out. Cygnus Rx Link
-accepts calls from that address and from https://cygnus-solutions.github.io,
+step. GitHub Pages serves it from the `cygnus-rx.github.io` repository of the
+cygnus-rx organisation, at https://cygnus-rx.github.io/, with the contents of
+`web` at the root of the repository and `web/public` left out. The old
+`Cygnus-Rx` repository on the shinigami1235-creator account carries the same
+files for the Move my records button. Cygnus Rx Link 1.0.1
+accepts calls from both addresses and from https://cygnus-solutions.github.io,
 and from localhost while the app is being built.
 
 Before publishing a change, run `node scripts/build-web.mjs`. It writes
@@ -326,6 +335,7 @@ node tests/layout.mjs http://localhost:8080
 node tests/mobile.mjs http://localhost:8080      # phone and tablet sizes, no Link
 node tests/prep.mjs http://localhost:8080        # editing the patient preparation lines
 node tests/keep.mjs http://localhost:8080        # offline start, keep warning, backup reminder, restore
+node tests/move.mjs                              # records moved from the old address (8081) to the new (8080)
 node tests/sigfile.mjs http://localhost:8080     # signature saved as a file and loaded back
 node tests/headcolors.mjs http://localhost:8080   # letterhead colours and the schedule with icons
 sh tests/security.sh 192.0.2.2 7718     # what the wifi and other web pages can reach
