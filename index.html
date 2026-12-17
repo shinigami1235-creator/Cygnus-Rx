@@ -259,6 +259,18 @@
       </div>
       <div class="head-acts"><button class="btn-ghost" id="backup">Download backup</button><input type="file" id="restore-file" accept=".json,application/json" hidden><button class="btn-ghost" id="restore">Restore from backup</button></div>
     </div>
+    <div class="card" id="app-card">
+      <h2>Share Cygnus Rx</h2>
+      <p class="meta lh-lead">For another doctor: they scan this code with their phone camera, or you send them the link. It opens Cygnus Rx, where they install it.</p>
+      <div class="share-row">
+        <div class="qr-box" id="app-qr"></div>
+        <div class="share-acts">
+          <p class="share-url" id="app-url"></p>
+          <button class="btn-primary" id="app-share" hidden>Share link</button>
+          <button class="btn-ghost" id="app-copy">Copy link</button>
+        </div>
+      </div>
+    </div>
   </div>
 </main>
 

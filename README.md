@@ -18,6 +18,10 @@ file in Downloads and opens the new address with everything on it. If the
 browser keeps the two windows apart, the new address asks for that backup file
 instead.
 
+To pass Cygnus Rx to another doctor, open Share Cygnus Rx at the bottom of the
+Doctor page. They scan its QR code with their phone camera, or you send the
+link with Share link or Copy link.
+
 - **PC, in Chrome or Edge:** click the install icon at the right end of the
   address bar, then Install. Cygnus Rx gets its own window and a Start menu
   entry.
@@ -336,6 +340,7 @@ node tests/mobile.mjs http://localhost:8080      # phone and tablet sizes, no Li
 node tests/prep.mjs http://localhost:8080        # editing the patient preparation lines
 node tests/keep.mjs http://localhost:8080        # offline start, keep warning, backup reminder, restore
 node tests/move.mjs                              # records moved from the old address (8081) to the new (8080)
+node tests/share.mjs http://localhost:8080       # Share Cygnus Rx: the QR code scans to the app's address
 node tests/sigfile.mjs http://localhost:8080     # signature saved as a file and loaded back
 node tests/headcolors.mjs http://localhost:8080   # letterhead colours and the schedule with icons
 sh tests/security.sh 192.0.2.2 7718     # what the wifi and other web pages can reach

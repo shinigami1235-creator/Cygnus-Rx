@@ -82,6 +82,15 @@ async function boot() {
   }
   checkKeep();
   backupNudge();
+  // The app's own address as a QR code and a link, for passing it on.
+  $('#app-qr').innerHTML = qrSvg(NEW_HOME, 168);
+  $('#app-url').textContent = NEW_HOME.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  $('#app-share').hidden = !navigator.share;
+  $('#app-share').onclick = () => navigator.share({ title: 'Cygnus Rx', text: 'Cygnus Rx makes prescriptions, lab and imaging requests and medical certificates. Open it and install it:', url: NEW_HOME }).catch(() => {});
+  $('#app-copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(NEW_HOME); toast('Link copied.'); }
+    catch { prompt('Copy this link:', NEW_HOME); }
+  };
   if (location.origin === MOVE.from) movedNotice();
   if (location.origin === MOVE.to) moveIn();
 }

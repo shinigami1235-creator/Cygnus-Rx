@@ -465,3 +465,7 @@ body.cert-mode .rx-only{display:none!important}
 
 .keep-warn{margin:8px 0 0;padding:8px 10px;border-radius:var(--cs-r-md);background:#fff4e0;color:#6b4200;font:var(--cs-body-sm,13px/18px var(--cs-font))}
 #first-run p{margin:0 0 6px}
+
+.share-row{display:flex;align-items:center;gap:var(--cs-4,16px);flex-wrap:wrap}
+.share-acts{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.share-url{margin:0;font:600 15px/20px var(--cs-font);color:var(--cs-primary-700)}
